@@ -1,4 +1,3 @@
-import asyncio
 import os
 from typing import Annotated, Optional
 from uuid import UUID
@@ -6,7 +5,7 @@ from uuid import UUID
 import typer
 from dotenv import load_dotenv
 
-from src.client import HFClient
+from src.client import HFClient, MODEL_ID as DEFAULT_MODEL_ID
 from src.models import Entry
 from src.service import AIService
 from src.storage import SandboxStorage
@@ -20,10 +19,15 @@ PROMPT_PREVIEW_LENGTH = 80
 
 def _build_service() -> AIService:
     token = os.environ.get('HF_TOKEN', '')
+    model_id = os.environ.get('HF_MODEL_ID', DEFAULT_MODEL_ID)
+    provider = os.environ.get('HF_PROVIDER')
     if not token:
         typer.echo('Error: HF_TOKEN not set in .env', err=True)
         raise typer.Exit(code=1)
-    return AIService(client=HFClient(token=token), storage=SandboxStorage())
+    return AIService(
+        client=HFClient(token=token, model_id=model_id, provider=provider),
+        storage=SandboxStorage(),
+    )
 
 
 def _print_entry(entry: Entry) -> None:
@@ -46,7 +50,11 @@ def generate(
     prompt: Annotated[str, typer.Argument(help='Text prompt to send to the model.')],
 ) -> None:
     """Generate text and save result to the sandbox."""
-    entry = asyncio.run(_build_service().process_request(prompt))
+    try:
+        entry = _build_service().process_request(prompt)
+    except (RuntimeError, ValueError) as exc:
+        typer.echo(f'Error: {exc}', err=True)
+        raise typer.Exit(code=1)
     typer.echo(f'[{entry.id}]')
     typer.echo(entry.api_result)
 
@@ -73,7 +81,11 @@ def update(
         typer.echo(f'Record {record_id} not found.', err=True)
         raise typer.Exit(code=1)
 
-    updated = asyncio.run(_build_service().refresh_record(target.id, target.prompt))
+    try:
+        updated = _build_service().refresh_record(target.id, target.prompt)
+    except (RuntimeError, ValueError) as exc:
+        typer.echo(f'Error: {exc}', err=True)
+        raise typer.Exit(code=1)
     typer.echo(f'Updated [{updated.id}]')
     typer.echo(updated.api_result)
 

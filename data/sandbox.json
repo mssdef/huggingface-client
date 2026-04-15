@@ -1,0 +1,28 @@
+[
+  {
+    "id": "295f67f6-078e-46a9-94a7-bb7bd31b97a1",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "endpoint_type": "text-generation",
+    "prompt": "Write a short product description for a coffee mug.",
+    "prompt_hash": "e6a554aa1a70413cbc465f468f7b57653468dba1a487ce0edd268bf906019ec6",
+    "result": "Introducing our new coffee mug! Made from high-quality materials that will withstand the test of time and keep your drinks at just the right temperature.\nOur coffee mugs come in various sizes to suit different needs and preferences. Whether you're drinking your morning cuppa joe or enjoying a hot beverage later on, this mug is sure to make your experience more enjoyable.\nThe sleek design makes it easy to carry around with you wherever you go, while the comfortable grip ensures that you won't slip or drop it accidentally.\nSo why wait? Upgrade your coffee game today and get your hands on one of these stylish and functional coffee mugs!",
+    "timestamp": "2026-04-15T18:51:47.627618Z",
+    "metadata": {
+      "rating": null,
+      "edited": true
+    }
+  },
+  {
+    "id": "b0f3da4a-e143-4e7f-a2fc-e7a065813c93",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "endpoint_type": "text-generation",
+    "prompt": "what huggingface?",
+    "prompt_hash": "c672fcac0c5da117bb3fa3e0c0a3c452c86cd35da3841f6252515763f6761189",
+    "result": "Hugging Face is an open-source AI research and development platform that provides pre-trained models for natural language processing (NLP) tasks such as translation, sentiment analysis, text classification, and more. The platform also offers tools for model fine-tuning, evaluation, and deployment.\nOne of the most popular models on Hugging Face's platform is BERT, which stands for Bidirectional Encoder Representations from Transformers. BERT has been widely used in various NLP applications due to its ability to understand context and generate accurate predictions based on the input data.\nIn addition to BERT, Hugging Face also hosts many other state-of-the-art models, including RoBERTa, DistilBERT, ALBERT, and more. These models have been trained using large amounts of data and can be fine-tuned for specific tasks with relatively small modifications.\nOverall, Hugging Face is a valuable resource for researchers and practitioners working in the field of artificial intelligence, providing access to high-quality pre-trained models and tools for building and deploying intelligent systems.",
+    "timestamp": "2026-04-15T18:57:56.636512Z",
+    "metadata": {
+      "rating": null,
+      "edited": false
+    }
+  }
+]

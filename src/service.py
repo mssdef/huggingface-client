@@ -6,7 +6,6 @@ from src.client import HFClient
 from src.models import Entry, Metadata
 from src.storage import SandboxStorage
 
-MODEL_ID = 'meta-llama/Llama-3.2-3B-Instruct'
 ENDPOINT_TYPE = 'text-generation'
 MIN_RESULT_LENGTH = 10
 GARBAGE_TOKENS = frozenset(('<|endoftext|>', '[ERROR]'))
@@ -32,18 +31,18 @@ class AIService:
         self._client = client
         self._storage = storage
 
-    async def process_request(self, prompt: str) -> Entry:
+    def process_request(self, prompt: str) -> Entry:
         phash = _prompt_hash(prompt)
         cached = self._storage.find_by_prompt(phash)
         if cached is not None:
             return cached
 
-        raw_output = await self._client.fetch_inference(prompt)
+        raw_output = self._client.fetch_inference(prompt)
         _validate_response(raw_output)
 
         entry = Entry(
             id=uuid4(),
-            model_id=MODEL_ID,
+            model_id=self._client.model_id,
             endpoint_type=ENDPOINT_TYPE,
             prompt=prompt,
             prompt_hash=phash,
@@ -53,8 +52,8 @@ class AIService:
         )
         return self._storage.create_record(entry)
 
-    async def refresh_record(self, record_id: UUID, prompt: str) -> Entry:
-        raw_output = await self._client.fetch_inference(prompt)
+    def refresh_record(self, record_id: UUID, prompt: str) -> Entry:
+        raw_output = self._client.fetch_inference(prompt)
         _validate_response(raw_output)
 
         updated = self._storage.update_record(record_id, raw_output)

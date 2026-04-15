@@ -1,4 +1,8 @@
+/data/sandbox.json.lock
+/data/*.json
+
 # Byte-compiled / optimized / DLL files
+*.swp
 __pycache__/
 *.py[codz]
 *$py.class
