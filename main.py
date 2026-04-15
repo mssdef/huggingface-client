@@ -12,17 +12,17 @@ from src.storage import SandboxStorage
 
 load_dotenv()
 
-app = typer.Typer(help='AI Writing Assistant powered by Hugging Face.')
+app = typer.Typer(help="AI Writing Assistant powered by Hugging Face.")
 
 PROMPT_PREVIEW_LENGTH = 80
 
 
 def _build_service() -> AIService:
-    token = os.environ.get('HF_TOKEN', '')
-    model_id = os.environ.get('HF_MODEL_ID', DEFAULT_MODEL_ID)
-    provider = os.environ.get('HF_PROVIDER')
+    token = os.environ.get("HF_TOKEN", "")
+    model_id = os.environ.get("HF_MODEL_ID", DEFAULT_MODEL_ID)
+    provider = os.environ.get("HF_PROVIDER")
     if not token:
-        typer.echo('Error: HF_TOKEN not set in .env', err=True)
+        typer.echo("Error: HF_TOKEN not set in .env", err=True)
         raise typer.Exit(code=1)
     return AIService(
         client=HFClient(token=token, model_id=model_id, provider=provider),
@@ -31,11 +31,11 @@ def _build_service() -> AIService:
 
 
 def _print_entry(entry: Entry) -> None:
-    edited_flag = ' (edited)' if entry.metadata.edited else ''
+    edited_flag = " (edited)" if entry.metadata.edited else ""
     entry_id = entry.id
     timestamp = entry.timestamp.isoformat()
     prompt_preview = entry.prompt[:PROMPT_PREVIEW_LENGTH]
-    typer.echo(f'[{entry_id}] {timestamp}{edited_flag}\n  {prompt_preview}')
+    typer.echo(f"[{entry_id}] {timestamp}{edited_flag}\n  {prompt_preview}")
 
 
 def _find_entry(entries: list[Entry], record_id: str) -> Optional[Entry]:
@@ -47,15 +47,15 @@ def _find_entry(entries: list[Entry], record_id: str) -> Optional[Entry]:
 
 @app.command()
 def generate(
-    prompt: Annotated[str, typer.Argument(help='Text prompt to send to the model.')],
+    prompt: Annotated[str, typer.Argument(help="Text prompt to send to the model.")],
 ) -> None:
     """Generate text and save result to the sandbox."""
     try:
         entry = _build_service().process_request(prompt)
     except (RuntimeError, ValueError) as exc:
-        typer.echo(f'Error: {exc}', err=True)
+        typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
-    typer.echo(f'[{entry.id}]')
+    typer.echo(f"[{entry.id}]")
     typer.echo(entry.api_result)
 
 
@@ -64,7 +64,7 @@ def history() -> None:
     """List all saved entries."""
     entries = SandboxStorage().find_all()
     if not entries:
-        typer.echo('No entries found.')
+        typer.echo("No entries found.")
         return
     for entry in entries:
         _print_entry(entry)
@@ -72,41 +72,41 @@ def history() -> None:
 
 @app.command()
 def update(
-    record_id: Annotated[str, typer.Argument(help='UUID of the record to update.')],
+    record_id: Annotated[str, typer.Argument(help="UUID of the record to update.")],
 ) -> None:
     """Re-run a record's prompt through the model and update its result."""
     storage = SandboxStorage()
     target = _find_entry(storage.find_all(), record_id)
     if target is None:
-        typer.echo(f'Record {record_id} not found.', err=True)
+        typer.echo(f"Record {record_id} not found.", err=True)
         raise typer.Exit(code=1)
 
     try:
         updated = _build_service().refresh_record(target.id, target.prompt)
     except (RuntimeError, ValueError) as exc:
-        typer.echo(f'Error: {exc}', err=True)
+        typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
-    typer.echo(f'Updated [{updated.id}]')
+    typer.echo(f"Updated [{updated.id}]")
     typer.echo(updated.api_result)
 
 
 @app.command()
 def delete(
-    record_id: Annotated[str, typer.Argument(help='UUID of the record to delete.')],
+    record_id: Annotated[str, typer.Argument(help="UUID of the record to delete.")],
 ) -> None:
     """Delete a record from history."""
     try:
         uid = UUID(record_id)
     except ValueError:
-        typer.echo(f'Invalid UUID: {record_id}', err=True)
+        typer.echo(f"Invalid UUID: {record_id}", err=True)
         raise typer.Exit(code=1)
 
     if SandboxStorage().delete_record(uid):
-        typer.echo(f'Deleted {record_id}')
+        typer.echo(f"Deleted {record_id}")
     else:
-        typer.echo(f'Record {record_id} not found.', err=True)
+        typer.echo(f"Record {record_id} not found.", err=True)
         raise typer.Exit(code=1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app()

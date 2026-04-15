@@ -5,6 +5,7 @@ PYTHON ?= .venv/bin/python
 test: lint typecheck unittest
 
 lint:
+	ruff check main.py src && ruff format main.py src
 	flake8 src/ main.py
 
 typecheck:

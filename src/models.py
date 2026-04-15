@@ -18,7 +18,7 @@ class Entry(BaseModel):
     endpoint_type: str
     prompt: str
     prompt_hash: str
-    api_result: str = Field(alias='result')
+    api_result: str = Field(alias="result")
     timestamp: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
     )

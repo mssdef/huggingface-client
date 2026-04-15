@@ -5,8 +5,8 @@ import types
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-PROMPT = 'Write a short product description for a coffee mug.'
-TOKEN = 'hf_test_token'
+PROMPT = "Write a short product description for a coffee mug."
+TOKEN = "hf_test_token"
 
 
 def _chat_response(text: str) -> SimpleNamespace:
@@ -17,12 +17,12 @@ def _chat_response(text: str) -> SimpleNamespace:
 
 def _load_hf_client() -> type:
     try:
-        return importlib.import_module('src.client').HFClient
+        return importlib.import_module("src.client").HFClient
     except ModuleNotFoundError as exc:
-        if exc.name != 'huggingface_hub':
+        if exc.name != "huggingface_hub":
             raise
-    fake_hf_hub = types.ModuleType('huggingface_hub')
-    fake_hf_hub_errors = types.ModuleType('huggingface_hub.errors')
+    fake_hf_hub = types.ModuleType("huggingface_hub")
+    fake_hf_hub_errors = types.ModuleType("huggingface_hub.errors")
 
     class _FakeInferenceClient:  # pragma: no cover
         pass
@@ -30,7 +30,7 @@ def _load_hf_client() -> type:
     class _FakeHfHubHTTPError(Exception):
         def __init__(self, response: object = None) -> None:
             self.response = response
-            super().__init__('fake hf hub http error')
+            super().__init__("fake hf hub http error")
 
     class _FakeBadRequestError(_FakeHfHubHTTPError):
         pass
@@ -42,12 +42,12 @@ def _load_hf_client() -> type:
     with patch.dict(
         sys.modules,
         {
-            'huggingface_hub': fake_hf_hub,
-            'huggingface_hub.errors': fake_hf_hub_errors,
+            "huggingface_hub": fake_hf_hub,
+            "huggingface_hub.errors": fake_hf_hub_errors,
         },
     ):
-        sys.modules.pop('src.client', None)
-        return importlib.import_module('src.client').HFClient
+        sys.modules.pop("src.client", None)
+        return importlib.import_module("src.client").HFClient
 
 
 HFClient = _load_hf_client()
@@ -57,16 +57,16 @@ class HFClientSmokeTest(unittest.TestCase):
     def test_text_generation_success(self) -> None:
         primary_client = MagicMock()
         fallback_client = MagicMock()
-        primary_client.text_generation.return_value = 'ok'
+        primary_client.text_generation.return_value = "ok"
 
         with patch(
-            'src.client.InferenceClient',
+            "src.client.InferenceClient",
             side_effect=[primary_client, fallback_client],
         ):
             client = HFClient(token=TOKEN)
             result = client.fetch_inference(PROMPT)
 
-        self.assertEqual(result, 'ok')
+        self.assertEqual(result, "ok")
         primary_client.text_generation.assert_called_once()
         fallback_client.chat_completion.assert_not_called()
 
@@ -74,18 +74,18 @@ class HFClientSmokeTest(unittest.TestCase):
         primary_client = MagicMock()
         fallback_client = MagicMock()
         primary_client.text_generation.side_effect = ValueError(
-            'Supported task: conversational',
+            "Supported task: conversational",
         )
-        primary_client.chat_completion.return_value = _chat_response('chat ok')
+        primary_client.chat_completion.return_value = _chat_response("chat ok")
 
         with patch(
-            'src.client.InferenceClient',
+            "src.client.InferenceClient",
             side_effect=[primary_client, fallback_client],
         ):
             client = HFClient(token=TOKEN)
             result = client.fetch_inference(PROMPT)
 
-        self.assertEqual(result, 'chat ok')
+        self.assertEqual(result, "chat ok")
         primary_client.chat_completion.assert_called_once()
         fallback_client.chat_completion.assert_not_called()
 
@@ -93,16 +93,16 @@ class HFClientSmokeTest(unittest.TestCase):
         primary_client = MagicMock()
         fallback_client = MagicMock()
         primary_client.text_generation.side_effect = StopIteration()
-        fallback_client.chat_completion.return_value = _chat_response('fallback ok')
+        fallback_client.chat_completion.return_value = _chat_response("fallback ok")
 
         with patch(
-            'src.client.InferenceClient',
+            "src.client.InferenceClient",
             side_effect=[primary_client, fallback_client],
         ):
             client = HFClient(token=TOKEN)
             result = client.fetch_inference(PROMPT)
 
-        self.assertEqual(result, 'fallback ok')
+        self.assertEqual(result, "fallback ok")
         fallback_client.chat_completion.assert_called_once()
 
     def test_timeout_returns_clear_error(self) -> None:
@@ -110,16 +110,19 @@ class HFClientSmokeTest(unittest.TestCase):
         fallback_client = MagicMock()
         primary_client.text_generation.side_effect = TimeoutError()
 
-        with patch(
-            'src.client.InferenceClient',
-            side_effect=[primary_client, fallback_client],
-        ), patch('src.client.time.sleep'):
+        with (
+            patch(
+                "src.client.InferenceClient",
+                side_effect=[primary_client, fallback_client],
+            ),
+            patch("src.client.time.sleep"),
+        ):
             client = HFClient(token=TOKEN)
             with self.assertRaises(RuntimeError) as exc:
                 client.fetch_inference(PROMPT)
 
-        self.assertIn('timed out', str(exc.exception).lower())
+        self.assertIn("timed out", str(exc.exception).lower())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

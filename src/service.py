@@ -6,9 +6,9 @@ from src.client import HFClient
 from src.models import Entry, Metadata
 from src.storage import SandboxStorage
 
-ENDPOINT_TYPE = 'text-generation'
+ENDPOINT_TYPE = "text-generation"
 MIN_RESULT_LENGTH = 10
-GARBAGE_TOKENS = frozenset(('<|endoftext|>', '[ERROR]'))
+GARBAGE_TOKENS = frozenset(("<|endoftext|>", "[ERROR]"))
 
 
 def _prompt_hash(prompt: str) -> str:
@@ -21,9 +21,9 @@ def _is_garbage_token_present(text: str) -> bool:
 
 def _validate_response(text: str) -> None:
     if len(text.strip()) <= MIN_RESULT_LENGTH:
-        raise ValueError(f'Response too short ({len(text.strip())} chars)')
+        raise ValueError(f"Response too short ({len(text.strip())} chars)")
     if _is_garbage_token_present(text):
-        raise ValueError('Garbage token detected in model response')
+        raise ValueError("Garbage token detected in model response")
 
 
 class AIService:
@@ -58,5 +58,5 @@ class AIService:
 
         updated = self._storage.update_record(record_id, raw_output)
         if updated is None:
-            raise ValueError(f'Record {record_id} not found')
+            raise ValueError(f"Record {record_id} not found")
         return updated

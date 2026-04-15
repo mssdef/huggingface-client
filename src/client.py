@@ -4,9 +4,9 @@ from typing import Any, Optional, cast
 from huggingface_hub import InferenceClient
 from huggingface_hub.errors import BadRequestError, HfHubHTTPError
 
-MODEL_ID = 'meta-llama/Llama-3.2-3B-Instruct'
-DEFAULT_FALLBACK_MODEL_ID = 'Qwen/Qwen2.5-1.5B-Instruct'
-ENDPOINT_TYPE = 'text-generation'
+MODEL_ID = "meta-llama/Llama-3.2-3B-Instruct"
+DEFAULT_FALLBACK_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
+ENDPOINT_TYPE = "text-generation"
 MAX_NEW_TOKENS = 512
 MAX_RETRIES = 2
 BASE_DELAY_SECONDS = 1.0
@@ -16,11 +16,11 @@ NOT_FOUND_STATUSES = (404, 410)
 
 
 def _get_status_code(exc: HfHubHTTPError) -> Optional[int]:
-    return getattr(exc.response, 'status_code', None)
+    return getattr(exc.response, "status_code", None)
 
 
 def _needs_chat_completion(exc: Exception) -> bool:
-    return 'supported task: conversational' in str(exc).lower()
+    return "supported task: conversational" in str(exc).lower()
 
 
 class HFClient:
@@ -60,7 +60,7 @@ class HFClient:
                 time.sleep(delay)
                 delay *= 2
             attempt += 1
-        raise RuntimeError('Max retries exceeded')
+        raise RuntimeError("Max retries exceeded")
 
     def _call_model(self, prompt: str) -> str:
         try:
@@ -78,24 +78,24 @@ class HFClient:
             return self._call_chat_model(prompt, self._fallback_client)
         except TimeoutError as exc:
             raise RuntimeError(
-                f'Inference timed out after {REQUEST_TIMEOUT_SECONDS:.0f}s',
+                f"Inference timed out after {REQUEST_TIMEOUT_SECONDS:.0f}s",
             ) from exc
         return str(raw_output)
 
     def _call_chat_model(self, prompt: str, client: InferenceClient) -> str:
         try:
             chat = client.chat_completion(
-                messages=[{'role': 'user', 'content': prompt}],
+                messages=[{"role": "user", "content": prompt}],
                 max_tokens=MAX_NEW_TOKENS,
             )
         except Exception as exc:
             model_ref = self.model_id
-            provider_ref = self.provider or 'auto'
+            provider_ref = self.provider or "auto"
             raise RuntimeError(
-                'Inference failed for both text-generation and conversational calls. '
-                f'Model={model_ref}, Provider={provider_ref}.',
+                "Inference failed for both text-generation and conversational calls. "
+                f"Model={model_ref}, Provider={provider_ref}.",
             ) from exc
-        response_text = chat.choices[0].message.content or ''
+        response_text = chat.choices[0].message.content or ""
         return str(response_text)
 
     def _handle_http_error(
@@ -106,7 +106,7 @@ class HFClient:
     ) -> float:
         status = _get_status_code(exc)
         if status in NOT_FOUND_STATUSES:
-            raise RuntimeError(f'Model unavailable (HTTP {status})') from exc
+            raise RuntimeError(f"Model unavailable (HTTP {status})") from exc
         if status == HTTP_SERVICE_UNAVAILABLE and attempt < MAX_RETRIES - 1:
             time.sleep(delay)
             return delay * 2
