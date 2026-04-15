@@ -47,7 +47,7 @@ class AIService:
             endpoint_type=ENDPOINT_TYPE,
             prompt=prompt,
             prompt_hash=phash,
-            result=raw_output,
+            api_result=raw_output,
             timestamp=datetime.now(timezone.utc),
             metadata=Metadata(),
         )

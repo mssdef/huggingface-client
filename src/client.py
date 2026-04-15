@@ -2,7 +2,7 @@ import asyncio
 from typing import Optional
 
 from huggingface_hub import AsyncInferenceClient
-from huggingface_hub.utils import HfHubHTTPError
+from huggingface_hub.errors import HfHubHTTPError
 
 MODEL_ID = 'meta-llama/Llama-3.2-3B-Instruct'
 ENDPOINT_TYPE = 'text-generation'

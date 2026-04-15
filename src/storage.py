@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
 from filelock import FileLock
@@ -10,11 +10,11 @@ from src.models import Entry
 SANDBOX_PATH = Path('data/sandbox.json')
 
 
-def _load_records(path: Path) -> list[dict]:  # type: ignore[type-arg]
-    return json.loads(path.read_text(encoding='utf-8'))  # type: ignore[no-any-return]
+def _load_records(path: Path) -> list[dict[str, Any]]:
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
-def _save_records(path: Path, records: list[dict]) -> None:  # type: ignore[type-arg]
+def _save_records(path: Path, records: list[dict[str, Any]]) -> None:
     path.write_text(json.dumps(records, indent=2), encoding='utf-8')
 
 
