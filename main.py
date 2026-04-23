@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 from src.client import HFClient, MODEL_ID as DEFAULT_MODEL_ID
 from src.models import Entry
-from src.service import AIService
+from src.service import InferenceOrchestrator
 from src.storage import SandboxStorage
 
 load_dotenv()
@@ -17,14 +17,14 @@ app = typer.Typer(help="AI Writing Assistant powered by Hugging Face.")
 PROMPT_PREVIEW_LENGTH = 80
 
 
-def _build_service() -> AIService:
+def _build_service() -> InferenceOrchestrator:
     token = os.environ.get("HF_TOKEN", "")
     model_id = os.environ.get("HF_MODEL_ID", DEFAULT_MODEL_ID)
     provider = os.environ.get("HF_PROVIDER")
     if not token:
         typer.echo("Error: HF_TOKEN not set in .env", err=True)
         raise typer.Exit(code=1)
-    return AIService(
+    return InferenceOrchestrator(
         client=HFClient(token=token, model_id=model_id, provider=provider),
         storage=SandboxStorage(),
     )
@@ -51,7 +51,7 @@ def generate(
 ) -> None:
     """Generate text and save result to the sandbox."""
     try:
-        entry = _build_service().process_request(prompt)
+        entry = _build_service().generate_entry(prompt)
     except (RuntimeError, ValueError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
@@ -82,7 +82,7 @@ def update(
         raise typer.Exit(code=1)
 
     try:
-        updated = _build_service().refresh_record(target.id, target.prompt)
+        updated = _build_service().regenerate_record(target.id, target.prompt)
     except (RuntimeError, ValueError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)

@@ -26,12 +26,12 @@ def _validate_response(text: str) -> None:
         raise ValueError("Garbage token detected in model response")
 
 
-class AIService:
+class InferenceOrchestrator:
     def __init__(self, client: HFClient, storage: SandboxStorage) -> None:
         self._client = client
         self._storage = storage
 
-    def process_request(self, prompt: str) -> Entry:
+    def generate_entry(self, prompt: str) -> Entry:
         phash = _prompt_hash(prompt)
         cached = self._storage.find_by_prompt(phash)
         if cached is not None:
@@ -52,7 +52,7 @@ class AIService:
         )
         return self._storage.create_record(entry)
 
-    def refresh_record(self, record_id: UUID, prompt: str) -> Entry:
+    def regenerate_record(self, record_id: UUID, prompt: str) -> Entry:
         raw_output = self._client.fetch_inference(prompt)
         _validate_response(raw_output)
 

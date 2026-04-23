@@ -123,6 +123,22 @@ class HFClientSmokeTest(unittest.TestCase):
 
         self.assertIn("timed out", str(exc.exception).lower())
 
+    def test_unexpected_chat_error_is_not_wrapped(self) -> None:
+        primary_client = MagicMock()
+        fallback_client = MagicMock()
+        primary_client.text_generation.side_effect = ValueError(
+            "Supported task: conversational",
+        )
+        primary_client.chat_completion.side_effect = TypeError("bad payload")
+
+        with patch(
+            "src.client.InferenceClient",
+            side_effect=[primary_client, fallback_client],
+        ):
+            client = HFClient(token=TOKEN)
+            with self.assertRaises(TypeError):
+                client.fetch_inference(PROMPT)
+
 
 if __name__ == "__main__":
     unittest.main()

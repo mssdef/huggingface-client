@@ -51,7 +51,7 @@ class HFClient:
         attempt = 0
         while attempt < MAX_RETRIES:
             try:
-                return self._call_model(prompt)
+                return self._request_text_generation(prompt)
             except HfHubHTTPError as exc:
                 delay = self._handle_http_error(exc, attempt, delay)
             except RuntimeError:
@@ -62,25 +62,41 @@ class HFClient:
             attempt += 1
         raise RuntimeError("Max retries exceeded")
 
-    def _call_model(self, prompt: str) -> str:
+    def _request_text_generation(self, prompt: str) -> str:
         try:
             raw_output = self._sync_client.text_generation(
                 prompt,
                 max_new_tokens=MAX_NEW_TOKENS,
             )
-        except (BadRequestError, ValueError) as exc:
-            if _needs_chat_completion(exc):
-                return self._call_chat_model(prompt, self._sync_client)
-            if isinstance(exc, BadRequestError):
-                raise
-            raise RuntimeError(str(exc)) from exc
-        except StopIteration:
-            return self._call_chat_model(prompt, self._fallback_client)
+        except (BadRequestError, ValueError, StopIteration) as exc:
+            return self._recover_from_text_generation_failure(prompt, exc)
         except TimeoutError as exc:
             raise RuntimeError(
                 f"Inference timed out after {REQUEST_TIMEOUT_SECONDS:.0f}s",
             ) from exc
         return str(raw_output)
+
+    def _recover_from_text_generation_failure(
+        self,
+        prompt: str,
+        exc: Exception,
+    ) -> str:
+        chat_client = self._chat_client_for_text_generation_error(exc)
+        if chat_client is not None:
+            return self._call_chat_model(prompt, chat_client)
+        if isinstance(exc, ValueError):
+            raise RuntimeError(str(exc)) from exc
+        raise exc
+
+    def _chat_client_for_text_generation_error(
+        self,
+        exc: Exception,
+    ) -> Optional[InferenceClient]:
+        if isinstance(exc, StopIteration):
+            return self._fallback_client
+        if _needs_chat_completion(exc):
+            return self._sync_client
+        return None
 
     def _call_chat_model(self, prompt: str, client: InferenceClient) -> str:
         try:
@@ -88,7 +104,7 @@ class HFClient:
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=MAX_NEW_TOKENS,
             )
-        except Exception as exc:
+        except (HfHubHTTPError, TimeoutError) as exc:
             model_ref = self.model_id
             provider_ref = self.provider or "auto"
             raise RuntimeError(
