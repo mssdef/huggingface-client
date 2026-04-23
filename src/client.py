@@ -88,7 +88,7 @@ class HFClient:
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=MAX_NEW_TOKENS,
             )
-        except Exception as exc:
+        except (HfHubHTTPError, TimeoutError) as exc:
             model_ref = self.model_id
             provider_ref = self.provider or "auto"
             raise RuntimeError(
