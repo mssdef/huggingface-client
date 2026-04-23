@@ -51,7 +51,7 @@ class HFClient:
         attempt = 0
         while attempt < MAX_RETRIES:
             try:
-                return self._call_model(prompt)
+                return self._request_text_generation(prompt)
             except HfHubHTTPError as exc:
                 delay = self._handle_http_error(exc, attempt, delay)
             except RuntimeError:
@@ -62,7 +62,7 @@ class HFClient:
             attempt += 1
         raise RuntimeError("Max retries exceeded")
 
-    def _call_model(self, prompt: str) -> str:
+    def _request_text_generation(self, prompt: str) -> str:
         try:
             raw_output = self._sync_client.text_generation(
                 prompt,
